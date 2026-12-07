@@ -1,0 +1,68 @@
+
+> parkflow@3.3.0 test
+> node --test tests/unit.test.js
+
+TAP version 13
+# Subtest: scrypt: salt, correct and wrong passwords
+ok 1 - scrypt: salt, correct and wrong passwords
+  ---
+  duration_ms: 644.693236
+  type: 'test'
+  ...
+# Subtest: ID validation
+ok 2 - ID validation
+  ---
+  duration_ms: 1.278684
+  type: 'test'
+  ...
+# Subtest: period validation
+ok 3 - period validation
+  ---
+  duration_ms: 0.369019
+  type: 'test'
+  ...
+# Subtest: space and vehicle validation
+ok 4 - space and vehicle validation
+  ---
+  duration_ms: 1.837617
+  type: 'test'
+  ...
+# Subtest: email and forbidden fields
+ok 5 - email and forbidden fields
+  ---
+  duration_ms: 0.542462
+  type: 'test'
+  ...
+# Subtest: avatar validation rejects arbitrary content and permits removal
+ok 6 - avatar validation rejects arbitrary content and permits removal
+  ---
+  duration_ms: 1.043347
+  type: 'test'
+  ...
+# Subtest: reviews validate rating, comment and ownership fields
+ok 7 - reviews validate rating, comment and ownership fields
+  ---
+  duration_ms: 0.68007
+  type: 'test'
+  ...
+# Subtest: vehicle photo create, preserve, remove and invalid image
+ok 8 - vehicle photo create, preserve, remove and invalid image
+  ---
+  duration_ms: 0.741058
+  type: 'test'
+  ...
+# Subtest: schema and connection errors return clear status without secrets
+ok 9 - schema and connection errors return clear status without secrets
+  ---
+  duration_ms: 0.618755
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 760.127397

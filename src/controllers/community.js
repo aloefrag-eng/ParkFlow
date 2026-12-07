@@ -1,0 +1,17 @@
+import {db} from '../config/db.js';
+import {publicUser} from '../middleware/auth.js';
+import {fail} from '../middleware/errors.js';
+import {id,text,fields,avatarData,reviewData} from '../services/validation.js';
+import {serial} from '../services/parking.js';
+const author={id:true,name:true,role:true};
+export async function profile(req,res){const b=fields(req.body,['name','avatar']),data={};if('name'in b)data.name=text(b.name,'имя',2,100);if('avatar'in b)data.avatar=avatarData(b.avatar);if(!Object.keys(data).length)fail(400,'Нет изменений');res.json(await db.user.update({where:{id:req.user.id},data,select:publicUser}));}
+export async function listReviews(req,res){const sid=id(req.params.id);if(!await db.parkingSpace.findUnique({where:{id:sid}}))fail(404,'Место не найдено');const where={parkingSpaceId:sid};const [items,agg]=await Promise.all([db.review.findMany({where,include:{user:{select:{id:true,name:true}}},orderBy:{updatedAt:'desc'},take:100}),db.review.aggregate({where,_avg:{rating:true},_count:true})]);res.json({items,average:agg._avg.rating,count:agg._count});}
+export async function writeReview(req,res){const sid=id(req.params.id),data=reviewData(req.body);if(!await db.booking.findFirst({where:{userId:req.user.id,parkingSpaceId:sid,status:'COMPLETED'}}))fail(403,'Оставить отзыв можно после завершённой парковки');res.json(await db.review.upsert({where:{userId_parkingSpaceId:{userId:req.user.id,parkingSpaceId:sid}},create:{...data,userId:req.user.id,parkingSpaceId:sid},update:data}));}
+export async function deleteReview(req,res){const sid=id(req.params.id);await db.review.delete({where:{userId_parkingSpaceId:{userId:req.user.id,parkingSpaceId:sid}}});res.json({deleted:true});}
+const ticketInclude={user:{select:author},messages:{include:{author:{select:author}},orderBy:{id:'asc'}}};
+const scope=user=>user.role==='admin'?{}:{userId:user.id};
+export async function listTickets(req,res){res.json(await db.supportTicket.findMany({where:scope(req.user),include:{user:{select:author},_count:{select:{messages:true}}},orderBy:{updatedAt:'desc'},take:200}));}
+export async function getTicket(req,res){const t=await db.supportTicket.findFirst({where:{id:id(req.params.id),...scope(req.user)},include:ticketInclude});if(!t)fail(404,'Обращение не найдено');res.json(t);}
+export async function newTicket(req,res){const b=fields(req.body,['subject','body']);res.status(201).json(await db.supportTicket.create({data:{userId:req.user.id,subject:text(b.subject,'тема',3,100),messages:{create:{authorId:req.user.id,body:text(b.body,'сообщение',3,2000)}}},include:ticketInclude}));}
+export async function replyTicket(req,res){const tid=id(req.params.id),b=fields(req.body,['body']),body=text(b.body,'сообщение',1,2000);res.json(await serial(async tx=>{const t=await tx.supportTicket.findFirst({where:{id:tid,...scope(req.user)}});if(!t)fail(404,'Обращение не найдено');if(t.status==='CLOSED')fail(409,'Обращение закрыто');return tx.supportTicket.update({where:{id:tid},data:{updatedAt:new Date(),messages:{create:{authorId:req.user.id,body}}},include:ticketInclude});}));}
+export async function closeTicket(req,res){const tid=id(req.params.id);fields(req.body,['status']);if(!['OPEN','CLOSED'].includes(req.body.status))fail(400,'Некорректный статус');res.json(await serial(async tx=>{const t=await tx.supportTicket.findFirst({where:{id:tid,...scope(req.user)}});if(!t)fail(404,'Обращение не найдено');return tx.supportTicket.update({where:{id:tid},data:{status:req.body.status},include:ticketInclude});}));}

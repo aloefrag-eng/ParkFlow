@@ -1,0 +1,10 @@
+ParkFlow 3.3 verification
+- JavaScript syntax: passed (node --check public/app.js).
+- Unit tests: 9/9 passed.
+- Chromium 1440x1000 and 390x844: no horizontal document overflow.
+- Delayed mock API: car position changes during loading; loader and aria-busy removed after response.
+- Guest profile opens login; zone shortcut selects the correct zone.
+- HTTP 500 mock: error state replaces loader; Retry restores dashboard.
+- Reduced motion: shuttle animation disabled.
+- GIF: frames captured from actual CSS animation during mocked pending request.
+- No live PostgreSQL integration run. Backend and migrations unchanged from 3.2.

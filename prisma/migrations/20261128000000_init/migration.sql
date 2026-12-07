@@ -1,0 +1,14 @@
+CREATE TYPE "Role" AS ENUM ('user','admin');
+CREATE TYPE "SpaceType" AS ENUM ('STANDARD','EV','ACCESSIBLE');
+CREATE TYPE "BookingStatus" AS ENUM ('RESERVED','ACTIVE','COMPLETED','CANCELLED');
+CREATE TABLE "User" ("id" SERIAL PRIMARY KEY,"email" TEXT NOT NULL UNIQUE,"name" TEXT NOT NULL,"passwordHash" TEXT NOT NULL,"role" "Role" NOT NULL DEFAULT 'user',"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE "Vehicle" ("id" SERIAL PRIMARY KEY,"userId" INTEGER NOT NULL REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"plateNumber" TEXT NOT NULL UNIQUE,"brand" TEXT NOT NULL,"model" TEXT NOT NULL);
+CREATE TABLE "ParkingSpace" ("id" SERIAL PRIMARY KEY,"number" TEXT NOT NULL UNIQUE,"zone" TEXT NOT NULL,"type" "SpaceType" NOT NULL DEFAULT 'STANDARD',"enabled" BOOLEAN NOT NULL DEFAULT true);
+CREATE TABLE "Booking" ("id" SERIAL PRIMARY KEY,"userId" INTEGER NOT NULL REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"vehicleId" INTEGER NOT NULL REFERENCES "Vehicle"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"parkingSpaceId" INTEGER NOT NULL REFERENCES "ParkingSpace"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"startTime" TIMESTAMP(3) NOT NULL,"endTime" TIMESTAMP(3) NOT NULL,"status" "BookingStatus" NOT NULL DEFAULT 'RESERVED',"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CHECK ("endTime">"startTime"));
+CREATE TABLE "ParkingHistory" ("id" SERIAL PRIMARY KEY,"bookingId" INTEGER NOT NULL UNIQUE REFERENCES "Booking"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"entryTime" TIMESTAMP(3) NOT NULL,"exitTime" TIMESTAMP(3), CHECK ("exitTime" IS NULL OR "exitTime">="entryTime"));
+CREATE INDEX "Vehicle_userId_idx" ON "Vehicle"("userId");
+CREATE INDEX "Booking_parkingSpaceId_startTime_endTime_idx" ON "Booking"("parkingSpaceId","startTime","endTime");
+CREATE INDEX "Booking_vehicleId_startTime_endTime_idx" ON "Booking"("vehicleId","startTime","endTime");
+CREATE INDEX "Booking_userId_idx" ON "Booking"("userId");
+CREATE UNIQUE INDEX "Booking_one_active_space" ON "Booking"("parkingSpaceId") WHERE "status"='ACTIVE';
+CREATE UNIQUE INDEX "Booking_one_active_vehicle" ON "Booking"("vehicleId") WHERE "status"='ACTIVE';
