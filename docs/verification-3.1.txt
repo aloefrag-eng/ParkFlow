@@ -1,6 +1,0 @@
-ParkFlow 3.1
-PASS: node --check for all JavaScript sources.
-PASS: npm test (9 unit tests).
-NOT RUN: npm run test:api; actual PostgreSQL and installed dependencies are required.
-BLOCKED: Chromium navigation returned ERR_BLOCKED_BY_ADMINISTRATOR before opening test page. No browser verification or screenshots claimed.
-HTTP 500 root cause on user's computer is unconfirmed. This update handles missing database columns/tables, applies pending migrations on startup, and provides descriptive API errors.
